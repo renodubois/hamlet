@@ -1,17 +1,31 @@
 use gpui_kit::component::{
+    button::{Button, ButtonVariants},
+    form::{field, v_form},
     input::{Input, InputState},
     *,
 };
 use gpui_kit::*;
 
 pub struct Login {
+    server_url_state: Entity<InputState>,
     username_state: Entity<InputState>,
     password_state: Entity<InputState>,
+}
+
+pub struct LoginSubmitted {
+    server_url: SharedString,
+    username: SharedString,
+    password: SharedString,
 }
 
 impl Login {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         Login {
+            server_url_state: cx.new(|cx| {
+                InputState::new(window, cx)
+                    .placeholder("Server URL")
+                    .default_value("http://127.0.0.1:8081")
+            }),
             username_state: cx.new(|cx| InputState::new(window, cx).placeholder("Username")),
             password_state: cx.new(|cx| {
                 InputState::new(window, cx)
@@ -20,18 +34,61 @@ impl Login {
             }),
         }
     }
+
+    // TODO(reno): Pressing 'enter' while in one of the form fields should submit the form
+    fn submit(&mut self, cx: &mut Context<Self>) {
+        let server_url = self.server_url_state.read(cx).value();
+        let username = self.username_state.read(cx).value();
+        let password = self.password_state.read(cx).value();
+
+        if server_url.is_empty() || username.is_empty() || password.is_empty() {
+            // TODO(reno): Actual form validation that shows in the GUI
+            println!("Missing required fields");
+            return;
+        }
+
+        // todo: emit event here
+        cx.emit(LoginSubmitted {
+            server_url,
+            username,
+            password,
+        });
+    }
 }
 
+impl EventEmitter<LoginSubmitted> for Login {}
+
 impl Render for Login {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        v_flex()
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        v_form()
             .p_5()
             .gap_2()
             .size_full()
             .items_center()
             .justify_center()
-            // TODO(reno): Labels
-            .child(Input::new(&self.username_state))
-            .child(Input::new(&self.password_state))
+            .child(
+                field()
+                    .label("Server URL")
+                    .child(Input::new(&self.server_url_state))
+                    .required(true),
+            )
+            .child(
+                field()
+                    .label("Username")
+                    .child(Input::new(&self.username_state))
+                    .required(true),
+            )
+            .child(
+                field()
+                    .label("Password")
+                    .child(Input::new(&self.password_state))
+                    .required(true),
+            )
+            .footer(
+                Button::new("submit")
+                    .primary()
+                    .label("Login")
+                    .on_click(cx.listener(|this, _, _, cx| this.submit(cx))),
+            )
     }
 }
