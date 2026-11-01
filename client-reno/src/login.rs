@@ -26,11 +26,16 @@ impl Login {
                     .placeholder("Server URL")
                     .default_value("http://127.0.0.1:8081")
             }),
-            username_state: cx.new(|cx| InputState::new(window, cx).placeholder("Username")),
+            username_state: cx.new(|cx| {
+                InputState::new(window, cx)
+                    .placeholder("Username")
+                    .default_value("baipas")
+            }),
             password_state: cx.new(|cx| {
                 InputState::new(window, cx)
                     .placeholder("Password")
                     .masked(true)
+                    .default_value("password")
             }),
         }
     }
@@ -47,7 +52,7 @@ impl Login {
             return;
         }
 
-        // todo: emit event here
+        // TODO(reno): Show a loading overlay as this fires
         cx.emit(LoginSubmitted {
             server_url,
             username,
