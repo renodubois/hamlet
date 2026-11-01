@@ -2,8 +2,11 @@ use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::*;
 
 use crate::login::{Login, LoginSubmitted};
+use crate::tokio_bridge::Tokio;
 
+mod api;
 mod login;
+mod tokio_bridge;
 
 struct Hamlet {
     login: Entity<Login>,
@@ -21,11 +24,19 @@ impl Hamlet {
     }
 
     fn handle_login_submitted(
-        this: &mut Hamlet,
-        login: Entity<Login>,
+        _this: &mut Hamlet,
+        _login: Entity<Login>,
         submitted: &LoginSubmitted,
-        cx: &mut Context<Self>,
+        cx: &mut Context<'_, Self>,
     ) {
+        let username = submitted.username.clone();
+        let password = submitted.password.clone();
+        let server_url = submitted.server_url.clone();
+
+        Tokio::spawn(cx, async move {
+            api::Api::login(&server_url, &username, &password).await
+        })
+        .detach();
         println!("Form got submitted!");
     }
 }
@@ -38,7 +49,8 @@ impl Render for Hamlet {
 
 fn main() {
     application().with_assets(assets::Assets).run(|cx| {
-        init(cx);
+        gpui_kit::init(cx);
+        tokio_bridge::init(cx);
 
         open_window(WindowOptions::default(), cx, |window, cx| {
             cx.new(|cx| Hamlet::new(window, cx))

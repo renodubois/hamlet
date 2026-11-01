@@ -5,3 +5,6 @@ edition = "2024"
 
 [dependencies]
 gpui-kit = "0.8.1"
+reqwest = { version = "0.13", features = ["json"] }
+tokio = { version = "1", features = ["full"] }
+hamlet-protocol = { path = "../protocol" }

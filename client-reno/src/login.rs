@@ -13,9 +13,9 @@ pub struct Login {
 }
 
 pub struct LoginSubmitted {
-    server_url: SharedString,
-    username: SharedString,
-    password: SharedString,
+    pub server_url: SharedString,
+    pub username: SharedString,
+    pub password: SharedString,
 }
 
 impl Login {
