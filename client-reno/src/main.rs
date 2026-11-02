@@ -1,12 +1,15 @@
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::*;
+use hamlet_protocol::Channel;
 
 use crate::api::Api;
 use crate::login::{Login, LoginSubmitted};
+use crate::sidebar::Sidebar;
 use crate::tokio_bridge::Tokio;
 
 mod api;
 mod login;
+mod sidebar;
 mod tokio_bridge;
 
 struct HamletWrapper {
@@ -70,20 +73,50 @@ impl Render for HamletWrapper {
 
 // The `Hamlet` struct contains most of the functionality of the app once you're logged in.
 struct Hamlet {
-    api: Entity<Api>,
+    api: Api,
+
+    // Data
+    channels: Option<Entity<Vec<Channel>>>,
+
+    // Child entities
+    sidebar: Option<Entity<Sidebar>>,
 }
 
 impl Hamlet {
     fn new(cx: &mut Context<Self>, api: Api) -> Self {
-        let api_entity = cx.new(|_cx| api);
+        let request_api = api.clone();
+        let request = Tokio::spawn(cx, async move { request_api.get_channels().await });
+        cx.spawn(async |this, cx| match request.await {
+            Ok(res) => match res {
+                Ok(channels) => this.update(cx, |this, cx| {
+                    let channels_entity = cx.new(|_| channels.items);
+                    this.channels = Some(channels_entity.clone());
 
-        Hamlet { api: api_entity }
+                    this.sidebar = Some(cx.new(|_cx| Sidebar::new(channels_entity)));
+
+                    cx.notify();
+                }),
+                Err(err) => panic!("error during channel retrieval: {:?}", err),
+            },
+            Err(err) => panic!("error executing: {:?}", err),
+        })
+        .detach();
+
+        Hamlet {
+            api,
+            channels: None,
+            sidebar: None,
+        }
     }
 }
 
 impl Render for Hamlet {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div().child("Hello, Hamlet!")
+        if let Some(sidebar) = &self.sidebar {
+            div().child(sidebar.clone()).child("Hello hamlet!")
+        } else {
+            div().child("Loading...")
+        }
     }
 }
 

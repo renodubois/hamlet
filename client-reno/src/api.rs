@@ -1,11 +1,16 @@
 use std::collections::HashMap;
 
 use gpui_kit::SharedString;
-use hamlet_protocol::AuthResponse;
+use hamlet_protocol::{AuthResponse, ChannelList};
+use reqwest::{
+    Client,
+    header::{HeaderMap, HeaderValue},
+};
 
+#[derive(Clone)]
 pub struct Api {
     url: SharedString,
-    access_token: SharedString,
+    client: Client,
 }
 
 impl Api {
@@ -35,11 +40,26 @@ impl Api {
         }
     }
 
-    // TODO(reno): not sure these string types are right...
     pub fn new(url: SharedString, access_token: String) -> Self {
-        Api {
-            url,
-            access_token: access_token.into(),
-        }
+        // TODO(reno): need to clean up the unwraps in this function
+        let bearer_token =
+            HeaderValue::from_str(format!("Bearer {}", access_token).as_str()).unwrap();
+        let mut headers = HeaderMap::new();
+        headers.insert("Authorization", bearer_token);
+        let client = reqwest::Client::builder()
+            .default_headers(headers)
+            .build()
+            .unwrap();
+
+        Api { client, url }
+    }
+
+    pub async fn get_channels(&self) -> Result<ChannelList, reqwest::Error> {
+        self.client
+            .get(format!("{}/api/v1/channels", self.url))
+            .send()
+            .await?
+            .json::<ChannelList>()
+            .await
     }
 }
