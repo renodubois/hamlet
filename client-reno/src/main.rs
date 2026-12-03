@@ -131,7 +131,7 @@ impl Hamlet {
                     this.channels = Some(channels_entity.clone());
 
                     this.channel_view = Some(cx.new(|_cx| {
-                        ChannelView::new(this.messages.clone(), "371962312816890".to_string())
+                        ChannelView::new(this.messages.clone(), this.current_channel.clone())
                     }));
 
                     this.sidebar =
