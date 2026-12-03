@@ -163,19 +163,13 @@ impl Hamlet {
 impl Render for Hamlet {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(sidebar) = &self.sidebar {
-            let mut elem = div()
-                .child(sidebar.clone())
-                .child("Hello hamlet!")
-                .child(format!(
-                    "active channel: {:?}",
-                    self.current_channel.read(cx)
-                ));
+            let mut elem = div().child(sidebar.clone());
 
             if let Some(channel_view) = self.channel_view.clone() {
                 elem = elem.child(channel_view);
             }
 
-            elem
+            elem.flex()
         } else {
             div().child("Loading...")
         }
