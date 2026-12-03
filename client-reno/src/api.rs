@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use gpui_kit::SharedString;
-use hamlet_protocol::{AuthResponse, ChannelList};
+use hamlet_protocol::{AuthResponse, ChannelList, History};
 use reqwest::{
     Client,
     header::{HeaderMap, HeaderValue},
@@ -61,5 +61,26 @@ impl Api {
             .await?
             .json::<ChannelList>()
             .await
+    }
+
+    pub async fn get_channel_messages(
+        &self,
+        channel_id: String,
+    ) -> Result<History, reqwest::Error> {
+        let mut history = self
+            .client
+            .get(format!(
+                "{}/api/v1/channels/{}/messages",
+                self.url, channel_id
+            ))
+            .send()
+            .await?
+            .json::<History>()
+            .await?;
+
+        // TODO(reno): probably makes more sense for the backend to return this reversed instead
+        history.items.reverse();
+
+        Ok(history)
     }
 }
