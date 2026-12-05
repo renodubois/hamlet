@@ -4,6 +4,8 @@ use gpui_kit::Render;
 use gpui_kit::*;
 use hamlet_protocol::{Channel, Message};
 
+use crate::channel_message::{self, ChannelMessage};
+
 pub struct ChannelView {
     messages: Entity<HashMap<String, Vec<Message>>>,
     current_channel: Entity<Option<String>>,
@@ -28,14 +30,11 @@ impl Render for ChannelView {
         if let Some(chan) = current_channel
             && let Some(chan_messages) = all_messages.get(chan)
         {
-            div().children(chan_messages.iter().map(|item| {
-                div().child(format!(
-                    "{} ({}): {}",
-                    item.author.display_name,
-                    item.created_at,
-                    item.text.clone()
-                ))
-            }))
+            div().children(
+                chan_messages
+                    .iter()
+                    .map(|item| ChannelMessage::new(item.clone())),
+            )
         } else {
             div().child("No messages for channel")
         }

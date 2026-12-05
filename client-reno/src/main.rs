@@ -11,6 +11,7 @@ use crate::sidebar::Sidebar;
 use crate::tokio_bridge::Tokio;
 
 mod api;
+mod channel_message;
 mod channel_view;
 mod login;
 mod sidebar;
