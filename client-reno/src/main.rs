@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::*;
 use hamlet_protocol::{Channel, Message};
 
@@ -67,7 +66,7 @@ impl HamletWrapper {
 }
 
 impl Render for HamletWrapper {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(hamlet) = self.hamlet.clone() {
             div().child(hamlet.clone())
         } else {
@@ -162,7 +161,7 @@ impl Hamlet {
 }
 
 impl Render for Hamlet {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(sidebar) = &self.sidebar {
             let mut elem = div().child(sidebar.clone());
 

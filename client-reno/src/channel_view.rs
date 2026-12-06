@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use gpui_kit::Render;
 use gpui_kit::*;
-use hamlet_protocol::{Channel, Message};
+use hamlet_protocol::Message;
 
-use crate::channel_message::{self, ChannelMessage};
+use crate::channel_message::ChannelMessage;
 
 pub struct ChannelView {
     messages: Entity<HashMap<String, Vec<Message>>>,
@@ -24,7 +24,7 @@ impl ChannelView {
 }
 
 impl Render for ChannelView {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let all_messages = self.messages.read(cx);
         let current_channel = self.current_channel.read(cx);
         if let Some(chan) = current_channel

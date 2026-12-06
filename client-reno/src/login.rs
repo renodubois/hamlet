@@ -2,7 +2,6 @@ use gpui_kit::component::{
     button::{Button, ButtonVariants},
     form::{field, v_form},
     input::{Input, InputState},
-    *,
 };
 use gpui_kit::*;
 
