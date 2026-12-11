@@ -67,7 +67,7 @@ impl Render for Login {
         v_form()
             .p_5()
             .gap_2()
-            .size_full()
+            .size_auto()
             .items_center()
             .justify_center()
             .child(

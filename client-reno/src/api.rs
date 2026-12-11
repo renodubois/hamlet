@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use gpui_kit::SharedString;
-use hamlet_protocol::{AuthResponse, ChannelList, History};
+use hamlet_protocol::{AuthResponse, ChannelList, History, Message};
 use reqwest::{
     Client,
     header::{HeaderMap, HeaderValue},
@@ -82,5 +82,25 @@ impl Api {
         history.items.reverse();
 
         Ok(history)
+    }
+
+    pub async fn send_message(
+        &self,
+        channel_id: String,
+        message: &str,
+    ) -> Result<Message, reqwest::Error> {
+        let mut body = HashMap::new();
+        body.insert("text", message);
+
+        self.client
+            .post(format!(
+                "{}/api/v1/channels/{}/messages",
+                self.url, channel_id
+            ))
+            .json(&body)
+            .send()
+            .await?
+            .json::<Message>()
+            .await
     }
 }
